@@ -7,31 +7,19 @@ from pds4_tools.reader.table_objects import TableStructure
 
 
 class MultiData:
-    """
-    Provide access to a list's given structure's data via index key notation.
+    """Access the data of a PDS4 structure by its formatted identifier.
 
-    This "wrapper" class provides two shortcuts when accessing items in a
-    PDS4 StructureList.
+    Each lookup returns ``structures[fmt.format(key)].data``. Use the default
+    format to look up a structure by its full identifier.
 
-    First, you can provide a format string which will be used to modify the
-    dict key you provide.
+    Example:
+        Given a PDS4 ``StructureList`` named ``structures`` containing flat frames
+        named ``DATA_00``, ``DATA_01``, and so on, read a frame by number::
 
-    Secondly, the __getitem__ method (used for array indexing) returns the
-    "data" member of the found Structure within the structure list, not the
-    Structure itself.
+            from proctools.products.adapters import MultiData
 
-    For example, the following are equivalent:
-
-        # Given "structures", a StructureList object
-        for i in range(10):
-            print(structures[f"DATA_{i:02d}"].data)
-
-    or
-
-        m = MultiData(structures, fmt="DATA_{:02d})
-        for i in range(10):
-            print(m[i])
-
+            frames = MultiData(structures, fmt="DATA_{:02d}")
+            frame = frames[3]  # Equivalent to structures["DATA_03"].data
     """
 
     def __init__(self, structures: StructureList, fmt: str = "{}"):
@@ -43,8 +31,19 @@ class MultiData:
 
 
 class KeyTable:
-    """
-    Select row(s) of a table based on the value of a key field.
+    """Select rows from a PDS4 table by the value of a field.
+
+    Index the adapter with a value of the same type as the key field.
+    The result is the matching row selection, including all columns.
+
+    Example:
+        Given a PDS4 ``StructureList`` named ``structures`` with a ``TABLE`` whose
+        ``filter`` column contains the string ``"RED"``, select the red filter data::
+
+            from proctools.products.adapters import KeyTable
+
+            by_filter = KeyTable(structures["TABLE"], key_field="filter")
+            rows = by_filter["RED"]
     """
 
     def __init__(self, table: TableStructure, key_field: str):
